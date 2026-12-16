@@ -414,3 +414,6 @@ body.resting .active-bar { bottom: calc(var(--tab-h) + var(--safe-b) + 5.6rem); 
 .wk-bar.sel { fill: var(--accent); }
 .wk-bar.over { fill: var(--danger); opacity: .85; }
 select.input { appearance: auto; }
+.steps { padding-left: 1.2rem; margin: .6rem 0; }
+.steps li { margin: .25rem 0; }
+.paste-top { display: flex; gap: .6rem; align-items: center; margin-bottom: .3rem; }

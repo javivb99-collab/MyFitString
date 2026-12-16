@@ -178,8 +178,8 @@ Pautas:
   function draftFromAI(out, extra) {
     return {
       date: extra.date, time: nowHM(), type: extra.type, name: out.plato || 'Comida',
-      items: out.items.map(i => newItem({ nombre: i.nombre, gramos: r0(i.gramos), kcal: +i.kcal || 0, p: +i.proteinas || 0, c: +i.carbohidratos || 0, f: +i.grasas || 0 })),
-      source: extra.image ? 'foto' : 'texto', thumb: extra.thumb || null, confidence: out.confianza, note: out.notas, hint: extra.text || ''
+      items: out.items.map(i => 'p' in i ? i : newItem({ nombre: i.nombre, gramos: r0(i.gramos), kcal: +i.kcal || 0, p: +i.proteinas || 0, c: +i.carbohidratos || 0, f: +i.grasas || 0 })),
+      source: extra.image ? 'foto' : 'texto', thumb: extra.thumb || null, confidence: out.confianza || null, note: out.notas || '', hint: extra.text || ''
     };
   }
 
@@ -241,8 +241,9 @@ Pautas:
         <div class="btn-row">
           <button class="btn ghost" id="nText">✍️ Describir</button>
           <button class="btn ghost" id="nManual">➕ A mano</button>
+          <button class="btn ghost" id="nPaste">📋 Pegar de Claude</button>
         </div>
-        ${aiKey() ? '' : '<p class="muted small center">Para calcular con foto o descripción, añade tu clave de la API de Claude en <a class="link" href="#/ajustes">Ajustes</a>.</p>'}
+        ${aiKey() ? '' : '<p class="muted small center">Sin clave de la API: la foto se analiza en la app de Claude y aquí pegas su respuesta. <a class="link" href="#/ajustes">Más opciones</a></p>'}
       </div>
       ${recent.length ? `<div class="sec-title">Repetir</div><div class="chips scroll" id="nRecent">${recent.map(m => `<button class="chip" data-rep="${m.id}">${esc(m.name)} · ${r0(m.kcal)}</button>`).join('')}</div>` : ''}
       ${groups || '<div class="empty small">Aún no has apuntado nada este día.</div>'}
@@ -257,6 +258,7 @@ Pautas:
     $('#goalsBtn').onclick = editGoals;
     $('#nPhoto').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) photoFlow(f, date); };
     $('#nText').onclick = () => textFlow(date);
+    $('#nPaste').onclick = () => pasteFlow(date);
     $('#nManual').onclick = () => { draft = { date, time: isToday ? nowHM() : '14:00', type: isToday ? typeByHour() : 'comida', name: '', items: [newItem()], source: 'manual' }; location.hash = '#/comida/nueva'; };
     if ($('#nRecent')) $('#nRecent').onclick = (e) => {
       const b = e.target.closest('[data-rep]'); if (!b) return;
@@ -321,20 +323,8 @@ Pautas:
     });
   }
 
-  async function needKey() {
-    if (aiKey()) return false;
-    const v = await modal({
-      title: 'Falta la clave de Claude',
-      body: `<p>Para calcular las calorías a partir de una foto o una descripción, MyFitString usa la API de Claude con tu propia clave.</p><p class="muted small">Puedes añadirla en Ajustes o apuntar la comida a mano.</p>`,
-      actions: [{ label: 'A mano', value: 'manual', cls: 'ghost' }, { label: 'Ir a Ajustes', value: 'settings', cls: 'primary' }]
-    });
-    if (v === 'settings') location.hash = '#/ajustes';
-    if (v === 'manual') $('#nManual')?.click();
-    return true;
-  }
-
   async function photoFlow(file, date) {
-    if (await needKey()) return;
+    if (!aiKey()) return claudeAppPhoto(file, date);
     let img;
     try { img = await loadImage(file); } catch (e) { toast('No se pudo abrir la foto'); return; }
     const image = toJpeg(img, 1024, .82), thumb = toJpeg(img, 112, .6, true);
@@ -351,18 +341,19 @@ Pautas:
   }
 
   async function textFlow(date) {
-    if (await needKey()) return;
+    const noKey = !aiKey();
     let type = date === todayISO() ? typeByHour() : 'comida';
     const text = await modal({
       title: 'Describe lo que has comido',
       body: `${typeChips(type)}<textarea class="input" id="mDesc" rows="4" placeholder="p. ej. Un plato de lentejas con chorizo, una barra de pan pequeña y una manzana"></textarea>`,
       actions: [{ label: 'Cancelar', value: null, cls: 'ghost' }, {
-        label: 'Calcular calorías', cls: 'primary', value: (r) => $('#mDesc', r).value.trim(),
+        label: noKey ? 'Copiar y abrir Claude' : 'Calcular calorías', cls: 'primary',
+        value: (r) => { const v = $('#mDesc', r).value.trim(); if (noKey) sendToClaudeApp({ text: v, date, type }); return v; },
         validate: (r) => { if (!$('#mDesc', r).value.trim()) { toast('Escribe qué has comido'); return false; } return true; }
       }],
       onOpen: (root) => { bindTypeChips(root, t => type = t); setTimeout(() => $('#mDesc', root).focus(), 50); }
     });
-    if (!text) return;
+    if (!text || noKey) return;
     runAnalysis({ text, date, type });
   }
 
@@ -393,6 +384,148 @@ Pautas:
         location.hash = '#/comida/nueva';
       }
     }
+  }
+
+  /* ======================================================
+     SIN CLAVE: con la app de Claude (incluida en la suscripción)
+     1) Se comparte la foto (o se copian las instrucciones) a Claude.
+     2) Claude responde con un JSON.
+     3) Se copia su respuesta y se pega aquí → formulario relleno.
+     ====================================================== */
+  const APP_PROMPT = `Eres mi nutricionista. Analiza la foto (o la descripción) de mi comida y estima cada alimento: cantidad en gramos, calorías y macros (proteínas, hidratos y grasas, en gramos). Usa el tamaño del plato y los cubiertos como referencia, y cuenta el aceite, las salsas y los aliños como alimentos aparte. Si te doy detalles, prevalecen sobre lo que veas.
+Responde SOLO con este JSON, sin texto antes ni después:
+{"plato":"nombre corto","items":[{"nombre":"Arroz blanco cocido","gramos":200,"kcal":260,"proteinas":5.4,"carbohidratos":56,"grasas":0.6}],"confianza":"alta | media | baja","notas":"qué has supuesto"}`;
+  const PENDING_LS = 'mfs_pending_meal';
+
+  function copyText(t) {
+    try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(() => true, () => legacyCopy(t)); } catch (e) { /* sigue */ }
+    return Promise.resolve(legacyCopy(t));
+  }
+  function legacyCopy(t) {
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* nada */ }
+    ta.remove(); return ok;
+  }
+  const promptWith = (text) => APP_PROMPT + (text ? `\n\nDetalles: ${text}` : '');
+  function dataURLtoFile(dataURL, name) {
+    const [head, b64] = dataURL.split(','), bin = atob(b64), arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new File([arr], name, { type: head.match(/:(.*?);/)[1] });
+  }
+  function openClaude() { window.open('https://claude.ai/new', '_blank', 'noopener'); }
+
+  /* Se llama dentro del clic del usuario (requisito de compartir y del portapapeles) */
+  function sendToClaudeApp({ text, date, type, thumb = null, file = null, share = false }) {
+    localStorage.setItem(PENDING_LS, JSON.stringify({ date, type, thumb, text: text || '', at: Date.now() }));
+    const prompt = promptWith(text);
+    copyText(prompt);
+    if (share && file) {
+      navigator.share({ files: [file], text: prompt }).catch(err => { if (err && err.name !== 'AbortError') { toast('No se pudo compartir. Abre Claude y adjunta la foto.'); openClaude(); } });
+    } else openClaude();
+    setTimeout(() => toast('Instrucciones copiadas. Cuando Claude responda, copia su respuesta y pulsa 📋 Pegar de Claude'), 300);
+  }
+
+  async function claudeAppPhoto(file, date) {
+    let img;
+    try { img = await loadImage(file); } catch (e) { toast('No se pudo abrir la foto'); return; }
+    const image = toJpeg(img, 1280, .85), thumb = toJpeg(img, 112, .6, true);
+    const shareFile = dataURLtoFile(image, 'plato.jpg');
+    const canShare = !!(navigator.canShare && navigator.canShare({ files: [shareFile] }));
+    let type = date === todayISO() ? typeByHour() : 'comida';
+    const get = (r) => ({ text: $('#mHint', r).value.trim(), date, type, thumb, file: shareFile });
+    await modal({
+      title: 'Analizar con la app de Claude',
+      body: `<img class="meal-preview" src="${image}" alt="Foto del plato">${typeChips(type)}
+        <label>Detalles opcionales<textarea class="input" id="mHint" rows="2" placeholder="p. ej. 150 g de pollo, poco aceite"></textarea></label>
+        <ol class="steps small">
+          ${canShare ? '<li><strong>Compartir con Claude</strong> y elige la app de Claude. Las instrucciones también se copian: si no aparecen en el chat, pégalas.</li>'
+            : '<li><strong>Copiar y abrir Claude</strong>: se copian las instrucciones. En Claude, adjunta esta foto y pega el texto.</li>'}
+          <li>Cuando responda, mantén pulsada su respuesta y cópiala.</li>
+          <li>Vuelve aquí y pulsa <strong>📋 Pegar de Claude</strong>.</li>
+        </ol>
+        <p class="muted small">Sin clave de la API: usa tu suscripción de Claude.${aiKey() ? '' : ' Para que se haga solo, añade una clave en <a class="link" href="#/ajustes">Ajustes</a>.'}</p>`,
+      actions: [{ label: 'Cancelar', value: null, cls: 'ghost' }].concat(canShare
+        ? [{ label: 'Copiar y abrir', cls: 'ghost', value: (r) => { sendToClaudeApp(get(r)); return 1; } }, { label: 'Compartir con Claude', cls: 'primary', value: (r) => { sendToClaudeApp({ ...get(r), share: true }); return 1; } }]
+        : [{ label: 'Copiar y abrir Claude', cls: 'primary', value: (r) => { sendToClaudeApp(get(r)); return 1; } }]),
+      onOpen: (root) => bindTypeChips(root, t => type = t)
+    });
+  }
+
+  /* Lee la respuesta de Claude: JSON (con o sin ```), o líneas con kcal y macros */
+  function parseClaudeText(txt) {
+    let s = String(txt || '').trim();
+    const fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i); if (fence) s = fence[1].trim();
+    let obj = null;
+    for (const [a, b] of [['{', '}'], ['[', ']']]) {
+      const i = s.indexOf(a), j = s.lastIndexOf(b);
+      if (i >= 0 && j > i) { try { obj = JSON.parse(s.slice(i, j + 1)); break; } catch (e) { /* prueba lo siguiente */ } }
+    }
+    const pick = (o, keys) => { for (const k of Object.keys(o)) if (keys.includes(k.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) return o[k]; };
+    const n = (v) => num(typeof v === 'string' ? v.replace(/[^\d.,-]/g, '') : v) || 0;
+    if (obj) {
+      const list = Array.isArray(obj) ? obj : pick(obj, ['items', 'alimentos', 'foods', 'ingredientes']) || [];
+      const items = (Array.isArray(list) ? list : []).filter(x => x && typeof x === 'object').map(x => newItem({
+        nombre: String(pick(x, ['nombre', 'name', 'alimento', 'food']) || 'Alimento'),
+        gramos: n(pick(x, ['gramos', 'g', 'cantidad_g', 'grams', 'cantidad', 'peso', 'ml'])),
+        kcal: n(pick(x, ['kcal', 'calorias', 'calories', 'energia'])),
+        p: n(pick(x, ['proteinas', 'proteina', 'protein', 'proteins', 'p'])),
+        c: n(pick(x, ['carbohidratos', 'hidratos', 'carbs', 'carbohydrates', 'hc', 'c'])),
+        f: n(pick(x, ['grasas', 'grasa', 'fat', 'fats', 'lipidos', 'g_grasa', 'f']))
+      })).filter(it => it.kcal || it.p || it.c || it.f);
+      if (items.length) {
+        const conf = String(pick(obj, ['confianza', 'confidence']) || '').toLowerCase();
+        return { plato: String(pick(obj, ['plato', 'nombre', 'name', 'dish', 'comida']) || ''), items, confianza: ['alta', 'media', 'baja'].includes(conf) ? conf : null, notas: String(pick(obj, ['notas', 'nota', 'notes']) || '') };
+      }
+    }
+    // Texto libre: una línea por alimento con sus kcal
+    const NUM = '(\\d+(?:[.,]\\d+)?)';
+    const grab = (line, re) => { const m = line.match(re); return m ? num(m[m.length - 1]) || 0 : 0; };
+    const items = [];
+    for (let line of String(txt || '').split(/\n/)) {
+      line = line.replace(/^[\s*•·\-–\d.)|]+(?=\D)/, '').replace(/\*\*/g, '').trim();
+      if (!/kcal|calor/i.test(line) || /^total/i.test(line)) continue;
+      const kcal = grab(line, new RegExp(NUM + '\\s*(?:kcal|calor[ií]as)', 'i')) || grab(line, new RegExp('(?:kcal|calor[ií]as)\\s*[:=]?\\s*' + NUM, 'i'));
+      if (!kcal) continue;
+      const nombre = line.split(/[:(|–—]|\s-\s|\d/)[0].trim() || 'Alimento';
+      items.push(newItem({
+        nombre, kcal,
+        gramos: grab(line, new RegExp(NUM + '\\s*(?:g|gr|gramos|ml)\\b', 'i')),
+        p: grab(line, new RegExp('(?:[Pp]rote[ií]nas?|[Pp]rot\\.?|\\bP)\\s*[:=]?\\s*' + NUM)) || grab(line, new RegExp(NUM + '\\s*g\\s*(?:de\\s*)?prote', 'i')),
+        c: grab(line, new RegExp('(?:[Hh]idratos|[Cc]arbohidratos|[Cc]arbs|\\bHC?\\b|\\bC)\\s*[:=]?\\s*' + NUM)) || grab(line, new RegExp(NUM + '\\s*g\\s*(?:de\\s*)?(?:hidratos|carbo)', 'i')),
+        f: grab(line, new RegExp('(?:[Gg]rasas?|[Ff]at|\\bG|\\bF)\\s*[:=]?\\s*' + NUM)) || grab(line, new RegExp(NUM + '\\s*g\\s*(?:de\\s*)?grasa', 'i'))
+      }));
+    }
+    return items.length ? { plato: '', items, confianza: null, notas: '' } : null;
+  }
+
+  async function pasteFlow(date) {
+    let pending = null;
+    try { pending = JSON.parse(localStorage.getItem(PENDING_LS)); } catch (e) { /* nada */ }
+    if (pending && Date.now() - pending.at > 6 * 3600 * 1000) pending = null;
+    let parsed = null;
+    const v = await modal({
+      title: 'Pegar respuesta de Claude',
+      body: `${pending && pending.thumb ? `<div class="paste-top"><img class="meal-thumb" src="${pending.thumb}" alt=""><span class="muted small">Se guardará con la foto que mandaste a Claude.</span></div>` : ''}
+        <button class="btn ghost block" id="pBtn" type="button">📋 Pegar del portapapeles</button>
+        <textarea class="input mono" id="pTxt" rows="7" placeholder='Pega aquí la respuesta, p. ej. {"plato":"…","items":[…]}'></textarea>`,
+      actions: [{ label: 'Cancelar', value: null, cls: 'ghost' }, {
+        label: 'Rellenar comida', cls: 'primary', value: () => parsed,
+        validate: (r) => { parsed = parseClaudeText($('#pTxt', r).value); if (!parsed) toast('No encuentro alimentos con calorías en ese texto'); return !!parsed; }
+      }],
+      onOpen: (root) => {
+        $('#pBtn', root).onclick = async () => {
+          try { $('#pTxt', root).value = await navigator.clipboard.readText(); }
+          catch (e) { toast('Mantén pulsado el cuadro y elige Pegar'); $('#pTxt', root).focus(); }
+        };
+      }
+    });
+    if (!v) return;
+    const useP = pending && pending.date === date;
+    draft = draftFromAI(v, { date, type: useP ? pending.type : (date === todayISO() ? typeByHour() : 'comida'), thumb: useP ? pending.thumb : null, text: useP ? pending.text : '' });
+    draft.source = useP && pending.thumb ? 'foto' : 'claude-app';
+    if (!draft.name || draft.name === 'Comida') draft.name = draft.items.length === 1 ? draft.items[0].nombre : '';
+    localStorage.removeItem(PENDING_LS);
+    if (location.hash === '#/comida/nueva') router(); else location.hash = '#/comida/nueva';
   }
 
   /* ======================================================
@@ -514,7 +647,9 @@ Pautas:
         <button class="btn sm ghost" id="aiShow" type="button">Ver</button></div></label>
       <label>Modelo<select class="input" id="aiModel">${Object.entries(MODELS).map(([k, v]) => `<option value="${k}" ${k === model ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
       <div class="btn-row"><button class="btn sm ghost" id="aiTest" type="button">Comprobar clave</button>${key ? '<button class="btn sm ghost danger-text" id="aiDel" type="button">Quitar clave</button>' : ''}</div>
-      <p class="muted small">Consigue una clave en <a class="link" href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a> → API Keys (necesitas añadir algo de saldo). Los precios por foto son aproximados.</p>
+      <p class="muted small"><strong>Sin clave</strong> (con tu suscripción de Claude): la foto se comparte con la app de Claude y luego pegas su respuesta con <em>📋 Pegar de Claude</em>. Truco: crea un proyecto en Claude llamado «MyFitString» con estas instrucciones y así solo tendrás que mandarle la foto.</p>
+      <button class="btn sm ghost" id="aiPrompt" type="button">Copiar instrucciones para Claude</button>
+      <p class="muted small">Con clave se hace solo, sin salir de la app. Consigue una clave en <a class="link" href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a> → API Keys (necesitas añadir algo de saldo). Los precios por foto son aproximados.</p>
     </div>`;
   }
   function bindSettings() {
@@ -530,8 +665,9 @@ Pautas:
       e.target.disabled = false; e.target.textContent = 'Comprobar clave';
       toast(ok ? '✅ La clave funciona' : '❌ La clave no funciona o no hay conexión');
     };
+    $('#aiPrompt').onclick = async () => { await copyText(APP_PROMPT); toast('Instrucciones copiadas'); };
     if ($('#aiDel')) $('#aiDel').onclick = () => { localStorage.removeItem(KEY_LS); toast('Clave quitada'); router(); };
   }
 
-  return { viewNutrition, viewMealEditor, settingsCardHTML, bindSettings, MEAL_TYPES };
+  return { viewNutrition, viewMealEditor, settingsCardHTML, bindSettings, parseClaudeText, MEAL_TYPES };
 })();

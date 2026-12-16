@@ -72,7 +72,20 @@ Las animaciones están dibujadas por la propia app (SVG), así que funcionan **s
   - **➕ A mano**: sin IA y sin conexión.
 - **Ajustes**: clave de la API de Claude para la nutrición, copia de seguridad (exportar/importar JSON) y borrar datos.
 
-## Cálculo de calorías con foto (API de Claude)
+## Cálculo de calorías con foto sin clave (app de Claude)
+
+Si no tienes clave de la API, puedes usar tu suscripción de Claude (Pro). La suscripción no da acceso a la API, así que la foto se analiza en la app de Claude y la respuesta se pega en MyFitString:
+
+1. Pestaña **Comida** → **📷 Foto del plato** → elige o haz la foto (puedes añadir detalles, p. ej. «poco aceite»).
+2. Pulsa **Compartir con Claude** y elige la app de Claude. Si tu móvil no deja compartir, pulsa **Copiar y abrir Claude** y adjunta la foto allí. En los dos casos las instrucciones se copian solas: si no aparecen en el chat, pégalas.
+3. Claude responde con un bloque de texto (JSON). Mantén pulsada la respuesta y cópiala.
+4. Vuelve a MyFitString → **📋 Pegar de Claude** → **Pegar del portapapeles** → **Rellenar comida**. Revisa los gramos y guarda. La comida se guarda con la miniatura de la foto.
+
+Truco: en Claude, crea un proyecto llamado «MyFitString» y pega como instrucciones el texto de **Ajustes → Copiar instrucciones para Claude**. Así, dentro de ese proyecto, solo tienes que mandar la foto.
+
+También vale **✍️ Describir** sin clave: copia la descripción con las instrucciones y abre Claude.
+
+## Cálculo de calorías con foto con clave (API de Claude, automático)
 
 La app no tiene servidor, así que llama a la API de Claude directamente desde el móvil con **tu propia clave**:
 
