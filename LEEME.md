@@ -1,6 +1,6 @@
-# MyFitString · versión 0.2
+# MyFitString · versión 0.3
 
-App web para registrar entrenos, rutinas y peso corporal. HTML, CSS y JavaScript sin dependencias ni compilación. Los datos se guardan en el navegador (localStorage).
+App web para registrar entrenos, rutinas, peso corporal y comidas. HTML, CSS y JavaScript sin dependencias ni compilación. Los datos se guardan en el navegador (localStorage).
 
 ## Cómo abrirla con Live Server (VS Code)
 
@@ -46,6 +46,7 @@ js/data.js          Músculos, tipos de registro, biblioteca de ejercicios y rut
 js/illustrations.js Animaciones de cada movimiento y mapa muscular (SVG)
 js/store.js         Guardado en localStorage y consultas de historial / 1RM
 js/charts.js        Gráfica de línea con tooltip
+js/nutrition.js     Nutrición: registro de comidas y cálculo de calorías con foto (API de Claude)
 js/app.js           Pantallas, rutas (#/...) y entreno en directo
 ```
 
@@ -56,4 +57,22 @@ js/app.js           Pantallas, rutas (#/...) y entreno en directo
 - **Ejercicios**: biblioteca con buscador y filtro por músculo, animación del movimiento, mapa muscular, pasos y consejos, y tu progreso (gráfica de 1RM estimado). Puedes crear ejercicios propios.
 - **Historial**: calendario de constancia y detalle de cada sesión.
 - **Peso**: registro diario, gráfica con rangos, cambios en 30 días y objetivo.
-- **Ajustes**: copia de seguridad (exportar/importar JSON) y borrar datos.
+- **Comida (nutrición)**: registro diario de comidas con calorías y macros (proteínas, hidratos, grasas), objetivos diarios, anillo de calorías, gráfica de los últimos 7 días y botón para repetir comidas recientes.
+  - **📷 Foto del plato**: haces la foto, añades detalles si quieres ("poco aceite", "150 g de pollo") y Claude estima cada alimento con sus gramos, calorías y macros. Lo revisas antes de guardar: si cambias los gramos de un alimento, sus calorías y macros se recalculan.
+  - **✍️ Describir**: lo mismo escribiendo lo que has comido, sin foto.
+  - **➕ A mano**: sin IA y sin conexión.
+- **Ajustes**: clave de la API de Claude para la nutrición, copia de seguridad (exportar/importar JSON) y borrar datos.
+
+## Cálculo de calorías con foto (API de Claude)
+
+La app no tiene servidor, así que llama a la API de Claude directamente desde el móvil con **tu propia clave**:
+
+1. Entra en **https://platform.claude.com**, crea una cuenta y añade algo de saldo (Billing). Con 5 $ hay para cientos de fotos.
+2. En **API Keys** crea una clave (empieza por `sk-ant-…`).
+3. En MyFitString: **Ajustes → Nutrición · cálculo con foto**, pega la clave y pulsa **Comprobar clave**.
+4. Elige el modelo: Opus 5.5 (más precisa, unos 3 céntimos por foto), Sonnet 5.5 o Haiku 5.5 (la más barata).
+
+Notas:
+- La clave se guarda solo en ese navegador y **no** se incluye en la copia de seguridad (hay que ponerla en cada dispositivo). Cualquiera con acceso a tu móvil desbloqueado podría verla; si la pierdes, bórrala en platform.claude.com y crea otra.
+- Las fotos se reducen a 1024 px antes de enviarse. Se guarda solo una miniatura pequeña de cada plato, y las miniaturas de más de 60 días se borran para no llenar el almacenamiento.
+- Es una estimación: el aceite, las salsas y el tamaño de las raciones son lo que más falla. Revisa los gramos antes de guardar.

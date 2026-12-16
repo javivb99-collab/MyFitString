@@ -1,11 +1,11 @@
 /* Service worker: guarda la app en el móvil para que funcione sin conexión.
    Cuando cambies algún archivo, sube el número de VERSION para que los
    móviles descarguen la versión nueva. */
-const VERSION = 'mfs-v0.2.0';
+const VERSION = 'mfs-v0.3.0';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './css/styles.css',
-  './js/data.js', './js/illustrations.js', './js/store.js', './js/charts.js', './js/app.js',
+  './js/data.js', './js/illustrations.js', './js/store.js', './js/charts.js', './js/nutrition.js', './js/app.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'
 ];
 

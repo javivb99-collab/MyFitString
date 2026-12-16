@@ -110,6 +110,9 @@ const routes = [
   [/^#\/historial$/, viewHistory, 'historial'],
   [/^#\/sesion\/([^/]+)$/, viewSession, 'historial'],
   [/^#\/peso$/, viewWeight, 'peso'],
+  [/^#\/nutricion(?:\/(\d{4}-\d{2}-\d{2}))?$/, (d) => Nutri.viewNutrition(d), 'nutricion'],
+  [/^#\/comida\/nueva$/, () => Nutri.viewMealEditor(null), 'nutricion'],
+  [/^#\/comida\/([^/]+)$/, (id) => Nutri.viewMealEditor(id), 'nutricion'],
   [/^#\/ajustes$/, viewSettings, '']
 ];
 
@@ -878,6 +881,7 @@ function viewSettings() {
       <label>Descanso por defecto al añadir ejercicios (segundos)<input class="input" type="number" min="0" step="5" id="sRest" value="${st.defaultRest}"></label>
       <label class="check"><input type="checkbox" id="sSound" ${st.sound ? 'checked' : ''}> Aviso sonoro al terminar el descanso</label>
     </div>
+    ${Nutri.settingsCardHTML()}
     <div class="card" id="installCard">
       <h3>Instalar en el móvil</h3>
       ${isStandalone() ? '<p class="muted small">✅ Ya estás usando MyFitString como app instalada.</p>' : `
@@ -896,10 +900,11 @@ function viewSettings() {
         <button class="btn ghost block danger-text" id="reset">Borrar todos los datos</button>
       </div>
     </div>
-    <p class="muted small center">MyFitString · versión 0.2</p>`;
+    <p class="muted small center">MyFitString · versión 0.3</p>`;
   if ($('#installBtn')) $('#installBtn').onclick = async () => {
     installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; router();
   };
+  Nutri.bindSettings();
   $('#sRest').onchange = (e) => Store.setSetting('defaultRest', Math.max(0, parseInt(e.target.value) || 0));
   $('#sSound').onchange = (e) => Store.setSetting('sound', e.target.checked);
   $('#exp').onclick = () => {
@@ -915,7 +920,7 @@ function viewSettings() {
   };
   $('#seed').onclick = () => { Store.restoreSeedRoutines(); toast('Rutinas iniciales recuperadas'); };
   $('#reset').onclick = async () => {
-    if (await confirmModal('Borrar todo', 'Se borrarán rutinas, entrenos y registros de peso. No se puede deshacer.', 'Borrar todo', true)) {
+    if (await confirmModal('Borrar todo', 'Se borrarán rutinas, entrenos, registros de peso y comidas. No se puede deshacer.', 'Borrar todo', true)) {
       Store.reset(); Rest.stop(); toast('Datos borrados'); location.hash = '#/rutinas';
     }
   };
