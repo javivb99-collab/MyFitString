@@ -6,6 +6,8 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* Texto para buscar: minúsculas y sin tildes ("jalon" encuentra "Jalón") */
+const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const num = (v) => { if (v === '' || v == null) return null; const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
 const fmtNum = (n) => n == null ? '' : (Math.round(n * 100) / 100).toString().replace('.', ',');
 const app = $('#app');
@@ -82,7 +84,8 @@ function pickExercise() {
     actions: [{ label: 'Cancelar', value: null, cls: 'ghost' }],
     onOpen: (root, close) => {
       const draw = () => {
-        const list = Store.exercises().filter(e => (!muscle || e.muscle === muscle || (e.secondary || []).includes(muscle)) && e.name.toLowerCase().includes(q.toLowerCase()));
+        const list = Store.exercises().filter(e => (!muscle || e.muscle === muscle || (e.secondary || []).includes(muscle)) && [e.name, e.equipment || ''].some(t => norm(t).includes(norm(q))))
+          .sort((a, b) => a.name.localeCompare(b.name, 'es'));
         $('#pkL', root).innerHTML = list.map(e => `<button class="row" data-id="${e.id}">${Illus.thumb(e.pattern)}<span><strong>${esc(e.name)}</strong><small>${MUSCLES[e.muscle]}</small></span></button>`).join('') || '<p class="muted">Sin resultados</p>';
       };
       $('#pkQ', root).addEventListener('input', e => { q = e.target.value; draw(); });
@@ -601,7 +604,7 @@ function updateActiveBar() {
 /* ======================================================
    EJERCICIOS
    ====================================================== */
-const exFilter = { q: '', m: '' };
+const exFilter = { q: '', m: '', eq: '' };
 function viewExercises() {
   header('Ejercicios');
   const used = new Set(Store.exercises().map(e => e.muscle));
@@ -611,18 +614,21 @@ function viewExercises() {
       <button class="chip ${!exFilter.m ? 'on' : ''}" data-m="">Todos</button>
       ${Object.keys(MUSCLES).filter(m => used.has(m)).map(m => `<button class="chip ${exFilter.m === m ? 'on' : ''}" data-m="${m}">${MUSCLES[m]}</button>`).join('')}
     </div>
+    <select class="input eq-filter" id="exEq" aria-label="Filtrar por material"><option value="">Todo el material</option>${EQUIPMENT.filter(q => Store.exercises().some(e => e.equipment === q)).map(q => `<option ${q === exFilter.eq ? 'selected' : ''}>${q}</option>`).join('')}</select>
     <div class="section-head"><h2 id="exCount"></h2><a class="btn sm" href="#/ejercicio/nuevo">+ Crear</a></div>
     <div class="list" id="exList"></div>`;
   const draw = () => {
-    const q = exFilter.q.toLowerCase();
+    const q = norm(exFilter.q);
     const list = Store.exercises()
-      .filter(e => (!exFilter.m || e.muscle === exFilter.m || (e.secondary || []).includes(exFilter.m)) && (e.name.toLowerCase().includes(q) || (MUSCLES[e.muscle] || '').toLowerCase().includes(q)))
+      .filter(e => (!exFilter.m || e.muscle === exFilter.m || (e.secondary || []).includes(exFilter.m)) && (!exFilter.eq || e.equipment === exFilter.eq) &&
+        [e.name, MUSCLES[e.muscle] || '', e.equipment || ''].some(t => norm(t).includes(q)))
       .sort((a, b) => a.name.localeCompare(b.name, 'es'));
     $('#exCount').textContent = `${list.length} ejercicio${list.length === 1 ? '' : 's'}`;
     $('#exList').innerHTML = list.map(e => `<a class="row ex-row" href="#/ejercicio/${e.id}">${Illus.thumb(e.pattern)}
       <span class="grow"><strong>${esc(e.name)}</strong><small>${MUSCLES[e.muscle]}${e.equipment ? ' · ' + esc(e.equipment) : ''}${e.custom ? ' · Personalizado' : ''}</small></span><span class="chev">›</span></a>`).join('') || '<p class="muted">Sin resultados.</p>';
   };
   $('#exQ').addEventListener('input', e => { exFilter.q = e.target.value; draw(); });
+  $('#exEq').addEventListener('change', e => { exFilter.eq = e.target.value; draw(); });
   $('#exM').addEventListener('click', e => {
     const b = e.target.closest('[data-m]'); if (!b) return;
     exFilter.m = b.dataset.m; $$('#exM .chip').forEach(c => c.classList.toggle('on', c === b)); draw();
@@ -648,7 +654,7 @@ function viewExercise(id) {
 
   app.innerHTML = `
     <div class="ex-hero card">
-      <div class="anim" id="anim"></div>
+      <div class="anim player" id="anim"></div>
       <h2>${esc(ex.name)}</h2>
       <div class="chips">
         <span class="chip static accent">${MUSCLES[ex.muscle]}</span>
@@ -667,6 +673,14 @@ function viewExercise(id) {
       ${ex.steps && ex.steps.length ? `<ol class="steps">${ex.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
       ${ex.tips ? `<p class="tip">💡 ${esc(ex.tips)}</p>` : ''}
     </div>
+    ${ex.mistakes && ex.mistakes.length ? `<div class="card">
+      <h3>Errores comunes</h3>
+      <ul class="mistakes">${ex.mistakes.map(m => `<li>${esc(m)}</li>`).join('')}</ul>
+    </div>` : ''}
+    <a class="card video-link" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ex.name + ' técnica ejercicio')}" target="_blank" rel="noopener">
+      <span class="yt" aria-hidden="true">▶</span>
+      <span class="grow"><strong>Ver vídeos con personas reales</strong><small>Abre YouTube con la búsqueda de este ejercicio (necesita conexión)</small></span><span class="chev">›</span>
+    </a>
     <div class="card">
       <h3>Tu progreso</h3>
       ${hist.length ? `
@@ -682,7 +696,7 @@ function viewExercise(id) {
     </div>
     ${ex.custom ? `<div class="btn-row"><a class="btn ghost grow" href="#/ejercicio/${ex.id}/editar">Editar</a><button class="btn ghost danger-text" id="exDel">Eliminar</button></div>` : ''}`;
 
-  cleanups.push(Illus.animate($('#anim'), ex.pattern));
+  cleanups.push(Illus.animate($('#anim'), ex.pattern, { controls: true, muscle: ex.muscle }));
   if (hist.length) {
     const pts = hist.slice().reverse().map(h => ({ x: h.date, y: h[metric.k] })).filter(p => p.y > 0);
     Charts.line($('#exChart'), pts, { unit: metric.unit, label: metric.label, decimals: ex.type === 'weight' ? 1 : 0, height: 170 });
@@ -706,22 +720,25 @@ function viewExerciseForm(id) {
     <fieldset><legend>Músculos secundarios</legend><div class="chips">${Object.keys(MUSCLES).map(m => `<label class="chip check-chip"><input type="checkbox" value="${m}" ${e.secondary.includes(m) ? 'checked' : ''}>${MUSCLES[m]}</label>`).join('')}</div></fieldset>
     <label>Qué apuntas en cada serie<select class="input" id="fType">${opts(TYPES, e.type)}</select></label>
     <label>Material<select class="input" id="fEq">${EQUIPMENT.map(q => `<option ${q === e.equipment ? 'selected' : ''}>${q}</option>`).join('')}</select></label>
-    <label>Animación del movimiento<select class="input" id="fPat">${Object.keys(Illus.PATTERNS).map(k => `<option value="${k}" ${k === e.pattern ? 'selected' : ''}>${Illus.PATTERNS[k].label} (${k})</option>`).join('')}</select></label>
+    <label>Animación del movimiento<select class="input" id="fPat">${Object.keys(Illus.PATTERNS).map(k => `<option value="${k}" ${k === e.pattern ? 'selected' : ''}>${Illus.PATTERNS[k].label}</option>`).join('')}</select></label>
     <div class="anim small" id="anim"></div>
     <label>Descripción<textarea class="input" id="fDesc" rows="3">${esc(e.desc)}</textarea></label>
     <label>Pasos (uno por línea)<textarea class="input" id="fSteps" rows="4">${esc((e.steps || []).join('\n'))}</textarea></label>
     <label>Consejo<input class="input" id="fTips" value="${esc(e.tips || '')}"></label>
+    <label>Errores comunes (uno por línea)<textarea class="input" id="fMist" rows="3">${esc((e.mistakes || []).join('\n'))}</textarea></label>
     <button class="btn primary block" id="fSave">Guardar ejercicio</button>
   </div>`;
-  let stop = Illus.animate($('#anim'), e.pattern);
+  let stop = Illus.animate($('#anim'), e.pattern, { muscle: e.muscle });
   cleanups.push(() => stop());
-  $('#fPat').onchange = (ev) => { stop(); stop = Illus.animate($('#anim'), ev.target.value); };
+  const reanim = () => { stop(); stop = Illus.animate($('#anim'), $('#fPat').value, { muscle: $('#fMuscle').value }); };
+  $('#fPat').onchange = reanim; $('#fMuscle').addEventListener('change', reanim);
   $('#fSave').onclick = () => {
     const name = $('#fName').value.trim(); if (!name) { toast('Ponle un nombre'); return; }
     const out = Object.assign({}, ex || {}, {
       name, muscle: $('#fMuscle').value, type: $('#fType').value, equipment: $('#fEq').value, pattern: $('#fPat').value,
       secondary: $$('fieldset input:checked').map(i => i.value).filter(m => m !== $('#fMuscle').value),
-      desc: $('#fDesc').value.trim(), steps: $('#fSteps').value.split('\n').map(s => s.trim()).filter(Boolean), tips: $('#fTips').value.trim()
+      desc: $('#fDesc').value.trim(), steps: $('#fSteps').value.split('\n').map(s => s.trim()).filter(Boolean), tips: $('#fTips').value.trim(),
+      mistakes: $('#fMist').value.split('\n').map(s => s.trim()).filter(Boolean)
     });
     const saved = Store.saveExercise(out); toast('Ejercicio guardado'); location.hash = `#/ejercicio/${saved.id}`;
   };
@@ -896,7 +913,7 @@ function viewSettings() {
         <button class="btn ghost block danger-text" id="reset">Borrar todos los datos</button>
       </div>
     </div>
-    <p class="muted small center">MyFitString · versión 0.2</p>`;
+    <p class="muted small center">MyFitString · versión 0.3</p>`;
   if ($('#installBtn')) $('#installBtn').onclick = async () => {
     installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; router();
   };
