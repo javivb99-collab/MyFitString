@@ -11,14 +11,16 @@ const Store = (() => {
     routines: JSON.parse(JSON.stringify(SEED_ROUTINES)),
     sessions: [],
     weights: [],
+    meals: [],
     active: null,
-    settings: { defaultRest: 90, goalWeight: null, sound: true }
+    settings: { defaultRest: 90, goalWeight: null, sound: true, kcalGoal: null, proteinGoal: null, carbsGoal: null, fatGoal: null }
   });
 
   let db;
   try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); }
   catch (e) { db = empty(); }
   db.settings = Object.assign(empty().settings, db.settings || {});
+  if (!Array.isArray(db.meals)) db.meals = [];
 
   const save = () => localStorage.setItem(KEY, JSON.stringify(db));
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -98,6 +100,18 @@ const Store = (() => {
   }
   function deleteWeight(id) { db.weights = db.weights.filter(w => w.id !== id); save(); }
 
+  /* ---- Nutrición: comidas ----
+     { id, date: 'AAAA-MM-DD', time: 'HH:MM', type, name, kcal, p, c, f, items: [...], source, thumb?, confidence?, note? } */
+  const meals = (date) => db.meals.filter(m => !date || m.date === date)
+    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const meal = (id) => db.meals.find(m => m.id === id);
+  function saveMeal(m) {
+    if (!m.id) { m.id = 'm-' + uid(); db.meals.push(m); }
+    else { const i = db.meals.findIndex(x => x.id === m.id); if (i >= 0) db.meals[i] = m; else db.meals.push(m); }
+    save(); return m;
+  }
+  function deleteMeal(id) { db.meals = db.meals.filter(m => m.id !== id); save(); }
+
   /* ---- Entreno activo ---- */
   const active = () => db.active;
   function setActive(a) { db.active = a; save(); }
@@ -110,6 +124,7 @@ const Store = (() => {
     const data = JSON.parse(text);
     if (!data || !Array.isArray(data.routines) || !Array.isArray(data.sessions)) throw new Error('Archivo no válido');
     db = Object.assign(empty(), data);
+    if (!Array.isArray(db.meals)) db.meals = [];
     db.settings = Object.assign(empty().settings, data.settings || {});
     save();
   }
@@ -125,6 +140,7 @@ const Store = (() => {
     sessions, session, addSession, deleteSession, lastSessionOf, previousSets,
     e1rm, exerciseHistory, bestE1rm,
     weights, addWeight, deleteWeight,
+    meals, meal, saveMeal, deleteMeal,
     active, setActive, settings, setSetting, exportJSON, importJSON, reset, restoreSeedRoutines
   };
 })();
