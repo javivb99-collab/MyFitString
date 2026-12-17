@@ -1,7 +1,7 @@
 /* Service worker: guarda la app en el móvil para que funcione sin conexión.
    Cuando cambies algún archivo, sube el número de VERSION para que los
    móviles descarguen la versión nueva. */
-const VERSION = 'mfs-v0.4.1';
+const VERSION = 'mfs-v0.5';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './css/styles.css',
