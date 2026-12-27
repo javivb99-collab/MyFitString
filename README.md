@@ -1,4 +1,4 @@
-# MyFitString · versión 0.2
+# MyFitString · versión 0.3
 
 App web para registrar entrenos, rutinas y peso corporal. HTML, CSS y JavaScript sin dependencias ni compilación. Los datos se guardan en el navegador (localStorage).
 
@@ -42,18 +42,27 @@ manifest.webmanifest  Datos de la app instalable (nombre, iconos, colores)
 sw.js               Service worker: modo sin conexión (sube VERSION al cambiar archivos)
 icons/              Iconos de la app
 css/styles.css      Estilos (tema oscuro, móvil primero)
-js/data.js          Músculos, tipos de registro, biblioteca de ejercicios y rutinas iniciales
-js/illustrations.js Animaciones de cada movimiento y mapa muscular (SVG)
+js/data.js          Músculos, tipos de registro, ejercicios de tus rutinas y rutinas iniciales
+js/catalog.js       Catálogo ampliado de gimnasio (~90 ejercicios) y errores comunes
+js/illustrations.js Demostraciones animadas (vista lateral y frontal) y mapa muscular (SVG)
 js/store.js         Guardado en localStorage y consultas de historial / 1RM
 js/charts.js        Gráfica de línea con tooltip
 js/app.js           Pantallas, rutas (#/...) y entreno en directo
 ```
 
+## Sobre las demostraciones
+
+Las animaciones están dibujadas por la propia app (SVG), así que funcionan **sin conexión** en el gimnasio, pesan casi nada y no tienen problemas de derechos de autor. No se incrustan vídeos de terceros: el botón "Ver vídeos con personas reales" abre una búsqueda en YouTube para quien quiera verlo grabado.
+
 ## Qué incluye
 
 - **Rutinas**: tus Días A, B y C y las dos semanas de resistencia ya cargadas. Crear, editar, duplicar y borrar. Contrastes/superseries enlazados.
 - **Entreno en directo**: cronómetro, columna "Anterior" con lo que hiciste la última vez, autorrelleno al marcar ✓, temporizador de descanso con aviso, 80% de tu 1RM estimado, récords personales al terminar. Si recargas la página, el entreno sigue ahí.
-- **Ejercicios**: biblioteca con buscador y filtro por músculo, animación del movimiento, mapa muscular, pasos y consejos, y tu progreso (gráfica de 1RM estimado). Puedes crear ejercicios propios.
+- **Ejercicios**: 129 ejercicios (los de tus rutinas + catálogo estándar de gimnasio por grupo muscular). Buscador sin tildes y filtros por músculo y material. Cada ficha trae:
+  - **Demostración en movimiento** del ejercicio con reproductor: pausa, cámara lenta (1×, ½×, ¼×), la fase en la que está ("Baja controlado", "Empuja…") y el músculo principal resaltado en el muñeco.
+  - Mapa muscular, cómo se hace paso a paso, consejo y **errores comunes**.
+  - Enlace a **vídeos con personas reales** en YouTube (necesita conexión).
+  - Tu progreso (gráfica de 1RM estimado). Puedes crear ejercicios propios con su animación y sus errores comunes.
 - **Historial**: calendario de constancia y detalle de cada sesión.
 - **Peso**: registro diario, gráfica con rangos, cambios en 30 días y objetivo.
 - **Ajustes**: copia de seguridad (exportar/importar JSON) y borrar datos.
