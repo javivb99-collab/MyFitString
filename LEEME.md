@@ -1,4 +1,4 @@
-# MyFitString · versión 0.5
+# MyFitString · versión 0.5.1
 
 App web para registrar entrenos, rutinas, peso corporal y comidas. HTML, CSS y JavaScript sin dependencias ni compilación. Los datos se guardan en el navegador (localStorage).
 

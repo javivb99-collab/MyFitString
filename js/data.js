@@ -338,7 +338,36 @@ const BUILTIN_EXERCISES = [
 /* Rutinas iniciales (sacadas de tus documentos) */
 const SEED_ROUTINES = [
   {
-    id: 'dia-a', name: 'Día A · Fuerza por contrastes', tag: 'Fuerza',
+    id: 'pretemp-a', name: 'Día A · Pre-temporada 2027 (tren inferior)', tag: 'Pre-temporada',
+    notes: 'Tren inferior, cadera y cadena posterior. Objetivo diciembre-enero: más fuerza absoluta y tendones y articulaciones más fuertes sin ganar peso innecesario, para llegar a febrero con una base sobre la que desarrollar potencia. Empieza con movilidad EBK. Fuerza pesada: ~80% del 1RM (RIR 2-3: deja 2-3 repeticiones en la recámara) y descansa 2-3 min entre series. Si tu mejor repetición en press banca es de 100 kg, trabajas con 80 kg. Fuerza estructural: elige un peso que te permita hacer todas las repeticiones con control absoluto de la postura y la estabilidad.',
+    items: [
+      { exerciseId: 'monster-walk', section: 'Calentamiento', sets: 2, target: 'Hasta quemazón', rest: 120, note: 'Extiende al máximo la goma entre las piernas hasta sentir activación completa. Descansa 2 min y haz la segunda serie.' },
+      { exerciseId: 'granjero', section: 'Calentamiento', sets: 2, target: '30 pasos', rest: 45, note: 'Kettlebell en una mano y elevación de rodilla en cada paso, 1 s arriba. Equilíbrate con el core. Una serie con cada mano.' },
+      { exerciseId: 'sentadilla-profunda', section: 'Fuerza pesada', sets: 4, target: '6', rest: 150, note: 'Calza los talones con un disco. Pies firmes, abdomen activo y rodillas alineadas con los pies.' },
+      { exerciseId: 'peso-muerto', section: 'Fuerza pesada', sets: 4, target: '6', rest: 150, note: 'Barra desde el suelo, columna neutra y barra pegada al cuerpo todo el recorrido.' },
+      { exerciseId: 'hip-thrust', section: 'Fuerza pesada', sets: 3, target: '8', rest: 150, note: 'Empuja con los pies y contrae glúteos sin hiperextender la zona lumbar. Descenso controlado.' },
+      { exerciseId: 'abduccion-polea', section: 'Fuerza estructural', sets: 2, target: '10', rest: 60 },
+      { exerciseId: 'aduccion-polea', section: 'Fuerza estructural', sets: 2, target: '10', rest: 60 },
+      { exerciseId: 'pallof', section: 'Fuerza estructural', sets: 2, target: '8', rest: 60 }
+    ]
+  },
+  {
+    id: 'pretemp-b', name: 'Día B · Pre-temporada 2027 (tronco, empuje y tracción)', tag: 'Pre-temporada',
+    notes: 'Tronco, empuje y tracción. Objetivo diciembre-enero: más fuerza absoluta y estabilidad de tronco, hombros y cadera. Empieza con movilidad EBK. Fuerza pesada: ~80% del 1RM (RIR 2-3: deja 2-3 repeticiones en la recámara) y descansa 2-3 min entre series. Si tu mejor repetición en press banca es de 100 kg, trabajas con 80 kg. Fuerza estructural: elige un peso que te permita hacer todas las repeticiones con control absoluto de la postura y la estabilidad.',
+    items: [
+      { exerciseId: 'spiderman-crawl', section: 'Calentamiento', sets: 3, target: '20-30 s', rest: 30, note: 'Avanzando con flexión. Buscas activación, no fatiga.' },
+      { exerciseId: 'hiperextensiones', section: 'Calentamiento', sets: 2, target: '10', rest: 60, note: '1 s de pausa arriba.' },
+      { exerciseId: 'press-banca', section: 'Fuerza pesada', sets: 4, target: '6', rest: 150 },
+      { exerciseId: 'dominada-pesada', section: 'Fuerza pesada', sets: 4, target: '6', rest: 150, note: 'Estrictas: cabeza por encima de la barra al subir y brazos estirados al bajar. Si no completas las series, usa goma; si ya las completas, añade lastre.' },
+      { exerciseId: 'woodchopper-ascendente', section: 'Fuerza pesada', sets: 3, target: '8', rest: 150, note: 'De la cadera al hombro contrario girando cadera y tronco a la vez. Vuelta lenta.' },
+      { exerciseId: 'face-pull', section: 'Fuerza estructural', sets: 2, target: '10', rest: 60 },
+      { exerciseId: 'split-squat', section: 'Fuerza estructural', sets: 2, target: '6/lado', rest: 60 },
+      { exerciseId: 'antebrazo-supinacion', section: 'Fuerza estructural', sets: 2, target: '20', rest: 60, note: 'Aísla la muñeca: codos pegados al cuerpo y palmas hacia arriba.' },
+      { exerciseId: 'antebrazo-pronacion', section: 'Fuerza estructural', sets: 2, target: '20', rest: 60 }
+    ]
+  },
+  {
+    id: 'dia-a', name: 'Noviembre · Día A (contrastes)', tag: 'Fuerza',
     notes: 'Empieza con movilidad EBK. Fuerza principal: ~80% del 1RM (RIR 2-3), descansa 2-3 min entre contrastes. Parte explosiva sin carga o con una carga que no frene la velocidad.',
     items: [
       { exerciseId: 'pallof', section: 'Calentamiento + explosividad', sets: 2, target: '10/lado', rest: 60, note: 'Peso exigente dejando 3 reps en recámara.' },
@@ -355,7 +384,7 @@ const SEED_ROUTINES = [
     ]
   },
   {
-    id: 'dia-b', name: 'Día B · Fuerza por contrastes', tag: 'Fuerza',
+    id: 'dia-b', name: 'Noviembre · Día B (contrastes)', tag: 'Fuerza',
     notes: 'Empieza con movilidad EBK. Fuerza principal: ~80% del 1RM (RIR 2-3), 2-3 min entre contrastes. Fuerza estructural: control absoluto, terminando con 3-4 reps en reserva.',
     items: [
       { exerciseId: 'spiderman-crawl', section: 'Calentamiento', sets: 3, target: '20-30 s', rest: 30, note: 'Activación, no fatiga.' },
@@ -390,35 +419,6 @@ const SEED_ROUTINES = [
     items: [
       { exerciseId: 'saco-lactico', section: 'Bloque 1', sets: 6, target: '30 s', rest: 20, note: 'Al terminar el bloque: 3 min de descanso.' },
       { exerciseId: 'saco-lactico', section: 'Bloque 2', sets: 6, target: '30 s', rest: 20 }
-    ]
-  },
-  {
-    id: 'pretemp-a', name: 'Pre-temporada 2027 · Día A (tren inferior)', tag: 'Pre-temporada',
-    notes: 'Tren inferior, cadera y cadena posterior. Objetivo diciembre-enero: más fuerza absoluta y tendones y articulaciones más fuertes sin ganar peso innecesario, para llegar a febrero con una base sobre la que desarrollar potencia. Empieza con movilidad EBK. Fuerza pesada: ~80% del 1RM (RIR 2-3: deja 2-3 repeticiones en la recámara) y descansa 2-3 min entre series. Si tu mejor repetición en press banca es de 100 kg, trabajas con 80 kg. Fuerza estructural: elige un peso que te permita hacer todas las repeticiones con control absoluto de la postura y la estabilidad.',
-    items: [
-      { exerciseId: 'monster-walk', section: 'Calentamiento', sets: 2, target: 'Hasta quemazón', rest: 120, note: 'Extiende al máximo la goma entre las piernas hasta sentir activación completa. Descansa 2 min y haz la segunda serie.' },
-      { exerciseId: 'granjero', section: 'Calentamiento', sets: 2, target: '30 pasos', rest: 45, note: 'Kettlebell en una mano y elevación de rodilla en cada paso, 1 s arriba. Equilíbrate con el core. Una serie con cada mano.' },
-      { exerciseId: 'sentadilla-profunda', section: 'Fuerza pesada', sets: 4, target: '6', rest: 150, note: 'Calza los talones con un disco. Pies firmes, abdomen activo y rodillas alineadas con los pies.' },
-      { exerciseId: 'peso-muerto', section: 'Fuerza pesada', sets: 4, target: '6', rest: 150, note: 'Barra desde el suelo, columna neutra y barra pegada al cuerpo todo el recorrido.' },
-      { exerciseId: 'hip-thrust', section: 'Fuerza pesada', sets: 3, target: '8', rest: 150, note: 'Empuja con los pies y contrae glúteos sin hiperextender la zona lumbar. Descenso controlado.' },
-      { exerciseId: 'abduccion-polea', section: 'Fuerza estructural', sets: 2, target: '10', rest: 60 },
-      { exerciseId: 'aduccion-polea', section: 'Fuerza estructural', sets: 2, target: '10', rest: 60 },
-      { exerciseId: 'pallof', section: 'Fuerza estructural', sets: 2, target: '8', rest: 60 }
-    ]
-  },
-  {
-    id: 'pretemp-b', name: 'Pre-temporada 2027 · Día B (tronco, empuje y tracción)', tag: 'Pre-temporada',
-    notes: 'Tronco, empuje y tracción. Objetivo diciembre-enero: más fuerza absoluta y estabilidad de tronco, hombros y cadera. Empieza con movilidad EBK. Fuerza pesada: ~80% del 1RM (RIR 2-3: deja 2-3 repeticiones en la recámara) y descansa 2-3 min entre series. Si tu mejor repetición en press banca es de 100 kg, trabajas con 80 kg. Fuerza estructural: elige un peso que te permita hacer todas las repeticiones con control absoluto de la postura y la estabilidad.',
-    items: [
-      { exerciseId: 'spiderman-crawl', section: 'Calentamiento', sets: 3, target: '20-30 s', rest: 30, note: 'Avanzando con flexión. Buscas activación, no fatiga.' },
-      { exerciseId: 'hiperextensiones', section: 'Calentamiento', sets: 2, target: '10', rest: 60, note: '1 s de pausa arriba.' },
-      { exerciseId: 'press-banca', section: 'Fuerza pesada', sets: 4, target: '6', rest: 150 },
-      { exerciseId: 'dominada-pesada', section: 'Fuerza pesada', sets: 4, target: '6', rest: 150, note: 'Estrictas: cabeza por encima de la barra al subir y brazos estirados al bajar. Si no completas las series, usa goma; si ya las completas, añade lastre.' },
-      { exerciseId: 'woodchopper-ascendente', section: 'Fuerza pesada', sets: 3, target: '8', rest: 150, note: 'De la cadera al hombro contrario girando cadera y tronco a la vez. Vuelta lenta.' },
-      { exerciseId: 'face-pull', section: 'Fuerza estructural', sets: 2, target: '10', rest: 60 },
-      { exerciseId: 'split-squat', section: 'Fuerza estructural', sets: 2, target: '6/lado', rest: 60 },
-      { exerciseId: 'antebrazo-supinacion', section: 'Fuerza estructural', sets: 2, target: '20', rest: 60, note: 'Aísla la muñeca: codos pegados al cuerpo y palmas hacia arriba.' },
-      { exerciseId: 'antebrazo-pronacion', section: 'Fuerza estructural', sets: 2, target: '20', rest: 60 }
     ]
   }
 ];
