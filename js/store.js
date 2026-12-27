@@ -9,6 +9,7 @@ const Store = (() => {
     version: 1,
     customExercises: [],
     routines: JSON.parse(JSON.stringify(SEED_ROUTINES)),
+    seeded: SEED_ROUTINES.map(r => r.id),
     sessions: [],
     weights: [],
     meals: [],
@@ -21,6 +22,22 @@ const Store = (() => {
   catch (e) { db = empty(); }
   db.settings = Object.assign(empty().settings, db.settings || {});
   if (!Array.isArray(db.meals)) db.meals = [];
+
+  /* Rutinas iniciales nuevas: se añaden a los datos que ya tienes sin tocar
+     tus rutinas. Cada rutina inicial se añade una sola vez, así que si la
+     borras no vuelve a aparecer (salvo con "Recuperar rutinas iniciales"). */
+  const FIRST_SEED_IDS = ['dia-a', 'dia-b', 'dia-c', 'resistencia-a', 'resistencia-b'];
+  function addNewSeedRoutines() {
+    if (!Array.isArray(db.seeded)) db.seeded = FIRST_SEED_IDS.slice();
+    let added = false;
+    for (const r of SEED_ROUTINES) {
+      if (db.seeded.includes(r.id)) continue;
+      if (!db.routines.some(x => x.id === r.id)) db.routines.push(JSON.parse(JSON.stringify(r)));
+      db.seeded.push(r.id); added = true;
+    }
+    return added;
+  }
+  if (addNewSeedRoutines()) localStorage.setItem(KEY, JSON.stringify(db));
 
   const save = () => localStorage.setItem(KEY, JSON.stringify(db));
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -126,6 +143,8 @@ const Store = (() => {
     db = Object.assign(empty(), data);
     if (!Array.isArray(db.meals)) db.meals = [];
     db.settings = Object.assign(empty().settings, data.settings || {});
+    if (!Array.isArray(data.seeded)) db.seeded = null; // copia antigua
+    addNewSeedRoutines();
     save();
   }
   function reset() { db = empty(); save(); }

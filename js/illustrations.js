@@ -260,6 +260,24 @@ const Illus = (() => {
       b: mir(Object.assign({}, F, { h: [117, 34], n: [112, 50], e1: [130, 80], w1: [136, 108], e2: [96, 76], w2: [96, 104] })),
       phases: ['Inclínate hacia la carga', 'Vuelve recto con el oblicuo contrario']
     },
+    cableabduct: {
+      label: 'Abducción de pie en polea', view: 'front', props: ['floor', 'cableAnkle'],
+      a: FP({ e2: [74, 76], w2: [56, 82] }),
+      b: FP({ e2: [74, 76], w2: [56, 82], k1: [124, 144], f1: [146, 178], k2: [89, 146], f2: [87, 186] }),
+      phases: ['Separa la pierna hacia fuera', 'Vuelve controlado']
+    },
+    cableadduct: {
+      label: 'Aducción de pie en polea', view: 'front', props: ['floor', 'cableAnkleR'],
+      a: FP({ e1: [126, 76], w1: [144, 82], k1: [126, 144], f1: [148, 178], k2: [89, 146], f2: [87, 186] }),
+      b: FP({ e1: [126, 76], w1: [144, 82], k1: [104, 148], f1: [94, 184], k2: [89, 146], f2: [87, 186] }),
+      phases: ['Cruza la pierna por delante', 'Abre controlado']
+    },
+    monsterwalk: {
+      label: 'Monster walk', view: 'front', props: ['floor', 'bandKnees'],
+      a: FP({ h: [100, 40], n: [100, 58], p: [100, 116], k1: [118, 150], f1: [118, 186], e1: [114, 86], w1: [108, 108] }),
+      b: shift(FP({ h: [100, 40], n: [100, 58], p: [100, 116], k1: [128, 150], f1: [138, 186], k2: [84, 150], f2: [86, 186], e1: [114, 86], w1: [108, 108] }), 6, 0),
+      phases: ['Paso lateral abriendo la banda', 'Acerca el otro pie sin juntarlos']
+    },
     latlunge: {
       label: 'Zancada lateral', view: 'front', props: ['floor'],
       a: FP({ e1: [114, 80], w1: [104, 100] }),
@@ -353,6 +371,18 @@ const Illus = (() => {
       a: P(both({ e1: [124, 34], w1: [148, 20] })),
       b: both({ h: [110, 52], n: [104, 66], p: [98, 116], k1: [110, 152], f1: [104, 186], e1: [92, 92], w1: [74, 116] }),
       phases: ['Tira en diagonal hacia abajo', 'Vuelve controlado']
+    },
+    woodchopup: {
+      label: 'Leñador ascendente', props: ['floor', 'cableLowCorner'],
+      a: both({ h: [110, 52], n: [106, 66], p: [100, 116], k1: [112, 152], f1: [104, 186], e1: [120, 96], w1: [134, 118] }),
+      b: P(both({ h: [96, 36], n: [96, 52], e1: [76, 40], w1: [60, 24] })),
+      phases: ['Tira en diagonal hacia arriba', 'Vuelve lento a la cadera']
+    },
+    splitsquat: {
+      label: 'Split squat', props: ['floor', 'db'],
+      a: { h: [100, 38], n: [100, 54], p: [100, 112], k1: [124, 148], f1: [134, 186], k2: [86, 150], f2: [68, 184], e1: [102, 82], w1: [104, 110], e2: [98, 82], w2: [96, 110] },
+      b: { h: [100, 70], n: [100, 86], p: [100, 142], k1: [134, 142], f1: [136, 186], k2: [96, 182], f2: [66, 186], e1: [102, 114], w1: [104, 142], e2: [98, 114], w2: [96, 142] },
+      phases: ['Baja recto sin mover los pies', 'Sube con la pierna delantera']
     },
     russian: {
       label: 'Giro ruso', props: ['floor', 'ballHands'],
@@ -560,7 +590,7 @@ const Illus = (() => {
 
   const BACK_PROPS = ['floor', 'barBack', 'pullbar', 'bench', 'smallBench', 'lowBench', 'hyperBench', 'bag', 'bike', 'cableMid', 'cableHigh', 'cableLow', 'cableTop', 'band',
     'cablesHigh', 'cableCenter', 'seatF', 'machineBack', 'benchTop', 'legpressM', 'legextM', 'proneBench', 'dipbars', 'box', 'bulgBench', 'rowSeat', 'lowbar', 'cableHighCorner',
-    'cableAnkle', 'rowerM', 'treadmill', 'sled', 'battleRopes', 'anchor'];
+    'cableAnkle', 'cableAnkleR', 'cableLowCorner', 'rowerM', 'treadmill', 'sled', 'battleRopes', 'anchor'];
 
   function props(list, q) {
     let s = '';
@@ -586,6 +616,9 @@ const Illus = (() => {
         case 'cableHighCorner': s += `<line class="prop-cable" x1="190" y1="24" x2="${q.w1[0]}" y2="${q.w1[1]}"/>${machine(188)}`; break;
         case 'cableLow': s += `<line class="prop-cable" x1="150" y1="186" x2="${q.w1[0]}" y2="${q.w1[1]}"/>`; break;
         case 'cableTop': s += `<line class="prop-cable" x1="130" y1="-6" x2="${q.w1[0]}" y2="${q.w1[1]}"/>`; break;
+        case 'cableAnkleR': s += `<line class="prop-cable" x1="188" y1="180" x2="${q.f1[0]}" y2="${q.f1[1]}"/>${machine(188)}`; break;
+        case 'cableLowCorner': s += `<line class="prop-cable" x1="190" y1="176" x2="${q.w1[0]}" y2="${q.w1[1]}"/>${machine(188)}`; break;
+        case 'bandKnees': s += `<line class="prop-band" x1="${q.k1[0]}" y1="${q.k1[1] + 4}" x2="${q.k2[0]}" y2="${q.k2[1] + 4}"/>`; break;
         case 'cableAnkle': s += `<line class="prop-cable" x1="12" y1="180" x2="${q.f1[0]}" y2="${q.f1[1]}"/>${machine(4)}`; break;
         case 'cablesHigh': s += `<line class="prop-cable" x1="192" y1="8" x2="${q.w1[0]}" y2="${q.w1[1]}"/><line class="prop-cable" x1="8" y1="8" x2="${q.w2[0]}" y2="${q.w2[1]}"/>${machine(188)}${machine(4)}`; break;
         case 'cableCenter': s += `<line class="prop-cable" x1="100" y1="-12" x2="100" y2="${(q.w1[1] + q.w2[1]) / 2}"/>`; break;

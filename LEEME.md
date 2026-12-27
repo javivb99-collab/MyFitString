@@ -1,4 +1,4 @@
-# MyFitString · versión 0.4
+# MyFitString · versión 0.5
 
 App web para registrar entrenos, rutinas, peso corporal y comidas. HTML, CSS y JavaScript sin dependencias ni compilación. Los datos se guardan en el navegador (localStorage).
 
@@ -57,7 +57,7 @@ Las animaciones están dibujadas por la propia app (SVG), así que funcionan **s
 
 ## Qué incluye
 
-- **Rutinas**: tus Días A, B y C y las dos semanas de resistencia ya cargadas. Crear, editar, duplicar y borrar. Contrastes/superseries enlazados.
+- **Rutinas**: tus Días A, B y C, las dos semanas de resistencia y los Días A y B de la Pre-temporada 2027 ya cargados (si ya usabas la app, aparecen solos al actualizar sin tocar tus datos). Crear, editar, duplicar y borrar. Contrastes/superseries enlazados.
 - **Entreno en directo**: cronómetro, columna "Anterior" con lo que hiciste la última vez, autorrelleno al marcar ✓, temporizador de descanso con aviso, 80% de tu 1RM estimado, récords personales al terminar. Si recargas la página, el entreno sigue ahí.
 - **Ejercicios**: 129 ejercicios (los de tus rutinas + catálogo estándar de gimnasio por grupo muscular). Buscador sin tildes y filtros por músculo y material. Cada ficha trae:
   - **Demostración en movimiento** del ejercicio con reproductor: pausa, cámara lenta (1×, ½×, ¼×), la fase en la que está ("Baja controlado", "Empuja…") y el músculo principal resaltado en el muñeco.

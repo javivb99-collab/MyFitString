@@ -917,7 +917,7 @@ function viewSettings() {
         <button class="btn ghost block danger-text" id="reset">Borrar todos los datos</button>
       </div>
     </div>
-    <p class="muted small center">MyFitString · versión 0.4</p>`;
+    <p class="muted small center">MyFitString · versión 0.5</p>`;
   if ($('#installBtn')) $('#installBtn').onclick = async () => {
     installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; router();
   };

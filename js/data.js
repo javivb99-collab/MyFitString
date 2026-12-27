@@ -2,7 +2,8 @@
    Datos base: grupos musculares, tipos de registro,
    biblioteca de ejercicios y rutinas iniciales.
    Las rutinas iniciales salen de tus documentos
-   "CONTRASTES NOVIEMBRE" y "Plan de Resistencia".
+   "CONTRASTES NOVIEMBRE", "Plan de Resistencia"
+   y "Pre-Temporada 2027".
    ========================================================= */
 
 const MUSCLES = {
@@ -290,6 +291,47 @@ const BUILTIN_EXERCISES = [
     desc: 'Extensión de tobillo para los gemelos.',
     steps: ['Puntas de los pies sobre un escalón.', 'Sube lo más alto posible.', 'Baja despacio hasta estirar.'],
     tips: 'Pausa de 1 segundo arriba.'
+  },
+  // ---- Pre-temporada 2027 ----
+  {
+    id: 'monster-walk', name: 'Monster walk con banda', muscle: 'gluteos', secondary: ['aductores', 'cuadriceps'],
+    type: 'time', equipment: 'Banda elástica', pattern: 'monsterwalk',
+    desc: 'Desplazamiento lateral con una banda elástica entre las piernas. Activa el glúteo medio y estabiliza la cadera antes de la fuerza.',
+    steps: ['Coloca la banda por encima de las rodillas (o en los tobillos) y baja a un cuarto de sentadilla.', 'Da pasos laterales separando al máximo la banda, sin juntar los pies del todo.', 'Sigue caminando hasta sentir quemazón y activación completa del glúteo.', 'Descansa 2 minutos y haz la segunda serie.'],
+    tips: 'Tronco erguido y rodillas empujando hacia fuera en todo momento.',
+    mistakes: ['Dejar que las rodillas se vayan hacia dentro.', 'Balancear el tronco de lado a lado.', 'Juntar los pies y perder la tensión de la banda.']
+  },
+  {
+    id: 'abduccion-polea', name: 'Abducción de cadera en polea', muscle: 'gluteos', secondary: [],
+    type: 'weight', equipment: 'Polea', pattern: 'cableabduct',
+    desc: 'De pie con tobillera en la polea baja, separar la pierna hacia fuera. Glúteo medio y estabilidad de cadera.',
+    steps: ['Tobillera en la pierna más alejada de la polea y agárrate a la máquina.', 'Separa la pierna hacia fuera sin inclinar el tronco.', 'Vuelve despacio sin dejar que el peso choque.'],
+    tips: 'Busca control en todo el recorrido: elige un peso que te permita hacer todas las repeticiones sin compensar.',
+    mistakes: ['Inclinar el tronco hacia el lado contrario.', 'Girar la punta del pie hacia arriba.', 'Volver de golpe.']
+  },
+  {
+    id: 'aduccion-polea', name: 'Aducción de cadera en polea', muscle: 'aductores', secondary: [],
+    type: 'weight', equipment: 'Polea', pattern: 'cableadduct',
+    desc: 'De pie con tobillera en la polea baja, llevar la pierna hacia dentro cruzando por delante de la de apoyo.',
+    steps: ['Tobillera en la pierna más cercana a la polea, de lado a la máquina.', 'Lleva la pierna hacia dentro hasta cruzar por delante de la de apoyo.', 'Vuelve controlado hasta notar estiramiento.'],
+    tips: 'Pierna casi recta y cadera estable.',
+    mistakes: ['Rotar la cadera para ganar recorrido.', 'Usar impulso.', 'Dejar que el peso tire de la pierna en la vuelta.']
+  },
+  {
+    id: 'woodchopper-ascendente', name: 'Woodchopper ascendente en polea', muscle: 'oblicuos', secondary: ['abdomen', 'hombros', 'gluteos'],
+    type: 'weight', equipment: 'Polea', pattern: 'woodchopup',
+    desc: 'Tracción diagonal de abajo arriba desde la polea baja, girando cadera y tronco de forma coordinada.',
+    steps: ['Colócate de lado a la polea baja y sujeta el agarre con ambas manos.', 'Llévalo en diagonal desde la cadera hasta la altura del hombro contrario, girando cadera y tronco a la vez.', 'Mantén los brazos ligeramente flexionados.', 'Vuelve lentamente a la posición inicial.'],
+    tips: 'El giro nace de la cadera; los brazos solo transmiten la fuerza.',
+    mistakes: ['Tirar solo con los brazos.', 'Redondear la espalda al bajar.', 'Volver de golpe sin controlar.']
+  },
+  {
+    id: 'split-squat', name: 'Split squat', muscle: 'cuadriceps', secondary: ['gluteos', 'aductores'],
+    type: 'weight', equipment: 'Mancuerna', pattern: 'splitsquat',
+    desc: 'Sentadilla en posición de zancada fija, sin dar pasos. Fuerza unilateral y estabilidad de cadera y rodilla.',
+    steps: ['Colócate en posición de zancada con los pies separados a la anchura de la cadera.', 'Baja recto hasta que la rodilla trasera casi toque el suelo.', 'Sube empujando con la pierna delantera y repite sin mover los pies.', 'Completa las repeticiones y cambia de pierna.'],
+    tips: 'Puedes hacerlo sin carga o con una mancuerna en cada mano. Apunta los kg totales.',
+    mistakes: ['Dejar que la rodilla delantera se vaya hacia dentro.', 'Inclinar el tronco hacia delante.', 'Rebotar con la rodilla en el suelo.']
   }
 ];
 
@@ -348,6 +390,35 @@ const SEED_ROUTINES = [
     items: [
       { exerciseId: 'saco-lactico', section: 'Bloque 1', sets: 6, target: '30 s', rest: 20, note: 'Al terminar el bloque: 3 min de descanso.' },
       { exerciseId: 'saco-lactico', section: 'Bloque 2', sets: 6, target: '30 s', rest: 20 }
+    ]
+  },
+  {
+    id: 'pretemp-a', name: 'Pre-temporada 2027 · Día A (tren inferior)', tag: 'Pre-temporada',
+    notes: 'Tren inferior, cadera y cadena posterior. Objetivo diciembre-enero: más fuerza absoluta y tendones y articulaciones más fuertes sin ganar peso innecesario, para llegar a febrero con una base sobre la que desarrollar potencia. Empieza con movilidad EBK. Fuerza pesada: ~80% del 1RM (RIR 2-3: deja 2-3 repeticiones en la recámara) y descansa 2-3 min entre series. Si tu mejor repetición en press banca es de 100 kg, trabajas con 80 kg. Fuerza estructural: elige un peso que te permita hacer todas las repeticiones con control absoluto de la postura y la estabilidad.',
+    items: [
+      { exerciseId: 'monster-walk', section: 'Calentamiento', sets: 2, target: 'Hasta quemazón', rest: 120, note: 'Extiende al máximo la goma entre las piernas hasta sentir activación completa. Descansa 2 min y haz la segunda serie.' },
+      { exerciseId: 'granjero', section: 'Calentamiento', sets: 2, target: '30 pasos', rest: 45, note: 'Kettlebell en una mano y elevación de rodilla en cada paso, 1 s arriba. Equilíbrate con el core. Una serie con cada mano.' },
+      { exerciseId: 'sentadilla-profunda', section: 'Fuerza pesada', sets: 4, target: '6', rest: 150, note: 'Calza los talones con un disco. Pies firmes, abdomen activo y rodillas alineadas con los pies.' },
+      { exerciseId: 'peso-muerto', section: 'Fuerza pesada', sets: 4, target: '6', rest: 150, note: 'Barra desde el suelo, columna neutra y barra pegada al cuerpo todo el recorrido.' },
+      { exerciseId: 'hip-thrust', section: 'Fuerza pesada', sets: 3, target: '8', rest: 150, note: 'Empuja con los pies y contrae glúteos sin hiperextender la zona lumbar. Descenso controlado.' },
+      { exerciseId: 'abduccion-polea', section: 'Fuerza estructural', sets: 2, target: '10', rest: 60 },
+      { exerciseId: 'aduccion-polea', section: 'Fuerza estructural', sets: 2, target: '10', rest: 60 },
+      { exerciseId: 'pallof', section: 'Fuerza estructural', sets: 2, target: '8', rest: 60 }
+    ]
+  },
+  {
+    id: 'pretemp-b', name: 'Pre-temporada 2027 · Día B (tronco, empuje y tracción)', tag: 'Pre-temporada',
+    notes: 'Tronco, empuje y tracción. Objetivo diciembre-enero: más fuerza absoluta y estabilidad de tronco, hombros y cadera. Empieza con movilidad EBK. Fuerza pesada: ~80% del 1RM (RIR 2-3: deja 2-3 repeticiones en la recámara) y descansa 2-3 min entre series. Si tu mejor repetición en press banca es de 100 kg, trabajas con 80 kg. Fuerza estructural: elige un peso que te permita hacer todas las repeticiones con control absoluto de la postura y la estabilidad.',
+    items: [
+      { exerciseId: 'spiderman-crawl', section: 'Calentamiento', sets: 3, target: '20-30 s', rest: 30, note: 'Avanzando con flexión. Buscas activación, no fatiga.' },
+      { exerciseId: 'hiperextensiones', section: 'Calentamiento', sets: 2, target: '10', rest: 60, note: '1 s de pausa arriba.' },
+      { exerciseId: 'press-banca', section: 'Fuerza pesada', sets: 4, target: '6', rest: 150 },
+      { exerciseId: 'dominada-pesada', section: 'Fuerza pesada', sets: 4, target: '6', rest: 150, note: 'Estrictas: cabeza por encima de la barra al subir y brazos estirados al bajar. Si no completas las series, usa goma; si ya las completas, añade lastre.' },
+      { exerciseId: 'woodchopper-ascendente', section: 'Fuerza pesada', sets: 3, target: '8', rest: 150, note: 'De la cadera al hombro contrario girando cadera y tronco a la vez. Vuelta lenta.' },
+      { exerciseId: 'face-pull', section: 'Fuerza estructural', sets: 2, target: '10', rest: 60 },
+      { exerciseId: 'split-squat', section: 'Fuerza estructural', sets: 2, target: '6/lado', rest: 60 },
+      { exerciseId: 'antebrazo-supinacion', section: 'Fuerza estructural', sets: 2, target: '20', rest: 60, note: 'Aísla la muñeca: codos pegados al cuerpo y palmas hacia arriba.' },
+      { exerciseId: 'antebrazo-pronacion', section: 'Fuerza estructural', sets: 2, target: '20', rest: 60 }
     ]
   }
 ];
