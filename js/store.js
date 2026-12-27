@@ -10,6 +10,7 @@ const Store = (() => {
     customExercises: [],
     routines: JSON.parse(JSON.stringify(SEED_ROUTINES)),
     seeded: SEED_ROUTINES.map(r => r.id),
+    migrations: ['pretemp-first'],
     sessions: [],
     weights: [],
     meals: [],
@@ -37,7 +38,28 @@ const Store = (() => {
     }
     return added;
   }
-  if (addNewSeedRoutines()) localStorage.setItem(KEY, JSON.stringify(db));
+  /* v0.5.1: los días de Pre-temporada 2027 pasan a ser los Días A y B
+     principales (arriba del todo) y los de noviembre se renombran para no
+     confundirlos. Solo se renombran las rutinas que conservan su nombre original. */
+  function pretempFirst() {
+    if (!Array.isArray(db.migrations)) db.migrations = [];
+    if (db.migrations.includes('pretemp-first')) return false;
+    const rename = {
+      'dia-a': ['Día A · Fuerza por contrastes'], 'dia-b': ['Día B · Fuerza por contrastes'],
+      'pretemp-a': ['Pre-temporada 2027 · Día A (tren inferior)'],
+      'pretemp-b': ['Pre-temporada 2027 · Día B (tronco, empuje y tracción)']
+    };
+    for (const r of db.routines) {
+      const seed = SEED_ROUTINES.find(x => x.id === r.id);
+      if (seed && rename[r.id] && rename[r.id].includes(r.name)) r.name = seed.name;
+    }
+    const first = ['pretemp-a', 'pretemp-b'].map(id => db.routines.find(r => r.id === id)).filter(Boolean);
+    db.routines = first.concat(db.routines.filter(r => !first.includes(r)));
+    db.migrations.push('pretemp-first');
+    return true;
+  }
+  const added = addNewSeedRoutines();
+  if (pretempFirst() || added) localStorage.setItem(KEY, JSON.stringify(db));
 
   const save = () => localStorage.setItem(KEY, JSON.stringify(db));
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -144,7 +166,9 @@ const Store = (() => {
     if (!Array.isArray(db.meals)) db.meals = [];
     db.settings = Object.assign(empty().settings, data.settings || {});
     if (!Array.isArray(data.seeded)) db.seeded = null; // copia antigua
+    if (!Array.isArray(data.migrations)) db.migrations = [];
     addNewSeedRoutines();
+    pretempFirst();
     save();
   }
   function reset() { db = empty(); save(); }
